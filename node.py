@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import posixpath
+import socketserver
 import threading
 import time
 import urllib.parse
@@ -72,6 +73,16 @@ def tombstone_of(e, me):
     vv[me] = vv.get(me, 0) + 1
     return {"vv": vv, "hash": None, "deleted": True,
             "editedAt": int(time.time() * 1000), "editedBy": me}
+
+
+class FastServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer without the reverse-DNS lookup (socket.getfqdn) that
+    HTTPServer.server_bind does; on some Macs that lookup stalls for ~30 s."""
+    daemon_threads = True
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 class Busy(Exception):
@@ -406,10 +417,9 @@ class Node:
                     return self.reply(200, data)
                 return self.reply(404)
 
-        srv = ThreadingHTTPServer(("127.0.0.1", self.port), Handler)
+        srv = FastServer(("127.0.0.1", self.port), Handler)
         with open(os.path.join(self.root, "node.pid"), "w") as f:     # read by stop.py
             json.dump({"pid": os.getpid(), "port": self.port}, f)
-        srv.daemon_threads = True
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         threading.Thread(target=self.loop, args=(self.scan, SCAN_INTERVAL), daemon=True).start()
         self.log(f"serving {self.shared} on :{self.port}, peers {self.peers}")

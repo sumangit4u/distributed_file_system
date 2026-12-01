@@ -10,6 +10,7 @@ so it does not clash with a cluster started by run.py.
 import os
 import random
 import shutil
+import socket
 import sys
 import tempfile
 import time
@@ -24,7 +25,17 @@ class Cluster:
     def __init__(self):
         self.base = tempfile.mkdtemp(prefix="dfs-test-")
         self.procs = run.start(self.base, PORTS, quiet=os.environ.get("DFS_VERBOSE") is None)
-        time.sleep(1.0)
+        deadline = time.time() + 60                 # wait until every node is listening
+        while not all(self._listening(p) for p in PORTS):
+            if time.time() > deadline:
+                raise RuntimeError("nodes did not start")
+            time.sleep(0.2)
+
+    @staticmethod
+    def _listening(port):
+        with socket.socket() as s:
+            s.settimeout(0.5)
+            return s.connect_ex(("127.0.0.1", port)) == 0
 
     def stop(self):
         run.stop(self.procs)
