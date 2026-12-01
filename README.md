@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/sumangit4u/distributed_file_system/actions/workflows/ci.yml/badge.svg)
 
-Three peers keep `node-a/shared`, `node-b/shared` and `node-c/shared` identical, talking directly over HTTP. Python 3.9+, standard library only.
+Three peers keep `node-a/shared`, `node-b/shared` and `node-c/shared` identical, talking directly over HTTP. Python 3.10+, standard library only.
 
 ```
 python run.py                  # starts A:7001, B:7002, C:7003 (Ctrl+C stops)
@@ -23,7 +23,7 @@ python test_scenarios.py             # all 18 end-to-end scenarios (~2.5 min)
 python test_scenarios.py conflict    # only scenarios whose name matches
 ```
 
-CI (GitHub Actions) runs the unit tests on Python 3.9 and 3.13, then the scenarios on Linux, Windows and macOS.
+CI (GitHub Actions) runs the unit tests on Python 3.11 and 3.13, then the scenarios on Linux, Windows and macOS.
 
 Each scenario starts a fresh 3-node cluster in a temp folder (ports 7101-7103). The scenarios cover:
 - create, edit and delete propagation
