@@ -21,7 +21,7 @@ Binary files follow exactly the same rule: they're never merged, and concurrent 
 ## 2. What it can't resolve on its own
 
 - **Two different edits to one file:** content is never merged, so the person must combine the versions by hand. Both are kept, and nothing is overwritten.
-- **Edit vs delete:** the system makes a decision (the edit wins), but it can be the wrong one for the person who deleted. Requirement 3 (lose nothing) is ranked above requirement 4 (deleted stays deleted).
+- **Edit vs delete:** the system makes a decision (the edit wins), but it can be the wrong one for the person who deleted. The requirement  to lose nothing is ranked above the requirement - deleted stays deleted.
 
 **How people are told:** the conflict copy appears in the folder on every node. Each node's `CONFLICTS.log`, which sits next to `shared/`, records it, including on nodes that only received the copy. It's also printed on the console.
 
@@ -37,9 +37,9 @@ Binary files follow exactly the same rule: they're never merged, and concurrent 
 
 ## 4. Not handled, and why
 
-- **The last-millisecond race:** before replacing a file, the node rereads it and turns any unrecorded edit into a conflict instead. A save landing in the milliseconds between that check and the rename can still be overwritten. Closing that window needs OS file locks, which editors don't respect. It's the one known way requirement 3 can break.
+- **The last-millisecond race:** before replacing a file, the node rereads it and turns any unrecorded edit into a conflict instead. A save landing in the milliseconds between that check and the rename can still be overwritten. Closing that window needs OS file locks, which editors don't respect. It's the one known way the requirement to lose nothing can break.
 - **Merging text:** conflict copies are predictable and never wrong. A merge was out of scope for the budget.
 - **Renames:** a rename is a delete plus a create. A rename on one node while the file is edited on another leaves two files; nothing is lost.
 - **Empty folders:** only files are synced. Folders emptied by a deletion are removed everywhere.
-- **Cleaning up tombstones:** requirement 6 lets a node stay offline forever, so there's never a moment when all nodes are known to have seen a deletion. Tombstones are tiny and kept forever.
+- **Cleaning up tombstones:** A node can stay offline forever, so there's never a moment when all nodes are known to have seen a deletion. Tombstones are tiny and kept forever.
 - **Out of scope per the brief:** symlinks, permissions, large files, security, discovery and crash recovery.
